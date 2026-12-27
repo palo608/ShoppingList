@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Nákupy</title>
+<style>
+:root{--bg:#eef2ee;--card:#fff;--ink:#17251d;--mut:#66756b;--line:#d5ddd6;--acc:#1f6b45;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#e8f0ea;--mut:#98a89d;--line:#2e3d33;--acc:#5cc48c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+main{max-width:560px;margin:auto;padding:12px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button.on,.primary{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;gap:8px;margin:8px 0}.row>input{flex:1;min-width:0}.row>.half{flex:1}
+h2{font-size:15px;color:var(--acc);margin:18px 0 4px}
+.it{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:8px}
+.it input[type=checkbox]{width:28px;height:28px;accent-color:var(--acc);flex:none}
+.name{flex:1;min-width:0}.name small{display:block;color:var(--mut)}
+.done .name{text-decoration:line-through;opacity:.5}
+.qty{width:64px}label.it span{font-size:18px}
+.sug{display:flex;width:100%;align-items:center;gap:10px;text-align:left;margin-bottom:4px}
+.sug img,.sug i{width:40px;height:40px;object-fit:contain;flex:none;font:28px/40px system-ui;text-align:center}.sug img{background:#fff;border-radius:6px}
+.chip{margin:0 6px 6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const STORES={L:'Lidl',K:'Kaufland'};
+const CATS=[
+['Drogéria','zubn sampon mydl prac avivaz toalet papier utierk vreck jar cistic plienk deodor hubk vreca'],
+['Mrazené','mraz zmrzlin hranolk pizza'],
+['Nápoje','vod dzus kofol cola pivo vino kav caj sirup mineral limonad'],
+['Mliečne a vajcia','mliek maslo syr jogurt smotan tvaroh vajc vajic bryndz kefir acidko'],
+['Mäso a ryby','maso mlete kura kurac bravc hovad sunk salam klobas parky slanin ryb losos tuniak'],
+['Ovocie a zelenina','jablk banan hrusk citron pomaranc mandarin hrozn jahod paradajk rajcin uhork paprik zemiak cibul cesnak mrkv salat kapust brokolic hub avokad petrzl'],
+['Pečivo','chlieb chleb rozok roz zeml bageta pecivo toast kolac croissant'],
+['Trvanlivé','muk cukor sol ryz cestovin spaget olej ocot konzerv strukovin fazul sosovic vlock musli keks cokolad orech med dzem kecup horcic korenin drozd cips']
+];
+const ORDER=['Ovocie a zelenina','Pečivo','Mäso a ryby','Mliečne a vajcia','Mrazené','Trvanlivé','Nápoje','Drogéria','Ostatné'];
+const KATALOG={
+'Ovocie a zelenina':'🍎Jablká,🍐Hrušky,🍌Banány,🍊Pomaranče,🍊Mandarínky,🍋Citróny,🍇Hrozno,🍓Jahody,🫐Čučoriedky,🍑Broskyne,🍑Marhule,🍒Čerešne,🍍Ananás,🥝Kiwi,🍉Melón,🥭Mango,🥑Avokádo,🍅Paradajky,🍅Cherry paradajky,🥒Uhorka šalátová,🫑Paprika,🥔Zemiaky,🧅Cibuľa,🧄Cesnak,🥕Mrkva,🌿Petržlen,🌿Zeler,🌿Pór,🥬Kapusta,🥬Šalát ľadový,🥬Kel,🥦Brokolica,🥦Karfiol,🥒Cuketa,🍆Baklažán,🎃Tekvica,🍄Šampiňóny,🌱Reďkovka,🌿Špenát',
+'Pečivo':'🍞Chlieb,🍞Toastový chlieb,🥖Rožky,🥖Bageta,🥯Žemle,🥐Croissant,🥐Lúpačky,🍩Šišky,🍰Koláč,🫓Tortilly,🥖Grahamové pečivo',
+'Mäso a ryby':'🍗Kuracie prsia,🍗Kuracie stehná,🍗Kuracie stehenné rezne,🍗Kuracie krídla,🍗Kuracie štvrtky,🐔Kurča celé bez drobov,🐔Kurča celé s drobkami,🍗Kuracie pečienky,🍗Kuracie žalúdky,🍗Kuracie mleté mäso,🦃Morčacie prsia,🥩Bravčové karé,🥩Bravčová krkovička,🥩Bravčové stehno,🥩Bravčový bôčik,🥩Bravčové plece,🥩Hovädzie zadné,🥩Hovädzie predné,🥩Mleté mäso,🥓Slanina,🌭Párky,🌭Klobása,🥓Šunka,🥓Saláma,🥓Paštéta,🐟Losos,🐟Rybie prsty,🐟Tuniak v konzerve,🐟Sardinky,🐟Kapor,🐟Filé z tresky',
+'Mliečne a vajcia':'🥛Mlieko trvanlivé,🥛Mlieko čerstvé,🧈Maslo,🧈Margarín,🥚Vajcia,🧀Syr Eidam,🧀Syr Gouda,🧀Mozzarella,🧀Parmezán,🧀Tavený syr,🧀Bryndza,🧀Niva,🧀Parenica,🥣Tvaroh,🥣Jogurt biely,🥣Jogurt ovocný,🥛Kyslá smotana,🥛Smotana na šľahanie,🥛Smotana na varenie,🥛Acidko,🥛Kefír,🧀Cottage cheese',
+'Mrazené':'🍦Zmrzlina,🍟Mrazené hranolky,🍕Mrazená pizza,🥦Mrazená zelenina,🥟Mrazené pirohy,🐟Mrazené ryby,🍓Mrazené ovocie',
+'Trvanlivé':'🌾Múka hladká,🌾Múka hrubá,🌾Múka polohrubá,🍚Cukor kryštálový,🍚Cukor práškový,🧂Soľ,🍚Ryža,🍝Špagety,🍝Cestoviny,🌻Olej slnečnicový,🫒Olej olivový,🍶Ocot,🥫Paradajkový pretlak,🥫Kečup,🥫Horčica,🥫Majonéza,🥫Tatárska omáčka,🫘Fazuľa,🫘Šošovica,🫘Hrach,🥣Ovsené vločky,🥣Müsli,🍯Med,🍓Džem,🍫Čokoláda,🍪Keksy,🥨Slané tyčinky,🥔Čipsy,🥜Arašidy,🥜Orechy,🧂Vegeta,🌶Čierne korenie,🌶Mletá paprika,🍲Bujón,🍞Droždie,🧁Prášok do pečiva,🍚Vanilkový cukor,🥣Strúhanka,🥫Kyslé uhorky,🌽Kukurica v konzerve',
+'Nápoje':'💧Minerálna voda,💧Pramenitá voda,🧃Džús,🥤Kofola,🥤Coca-Cola,🥤Limonáda,🍯Sirup,☕Káva mletá,☕Káva zrnková,☕Káva instantná,🫖Čaj,🍫Kakao,🍺Pivo,🍷Víno biele,🍷Víno červené,🍾Šumivé víno',
+'Drogéria':'🧻Toaletný papier,🧻Kuchynské utierky,🤧Hygienické vreckovky,🧴Šampón,🧴Sprchový gél,🧼Mydlo,🪥Zubná pasta,🪥Zubná kefka,🧴Dezodorant,🧺Prací gél,🧺Aviváž,🍽Prostriedok na riad,🧽Hubky na riad,🗑Vrecia na odpad,🧴Čistič WC,👶Plienky,🧻Vlhčené utierky'};
+const BASE=Object.entries(KATALOG).flatMap(([cat,t])=>t.split(',').map(x=>{const m=x.match(/^([^\p{L}]+)(.+)$/u);return {ico:m[1],name:m[2],cat}}));
+let produkty=[];
+function hladaj(t){const q=norm(t).split(/\s+/).filter(Boolean);
+  const ok=n=>{const w=norm(n).split(/[^a-z0-9]+/);return q.every(x=>w.some(y=>y.startsWith(x)))};
+  if(!q.length||norm(t).length<2)return [];
+  return [...BASE.filter(b=>ok(b.name)).slice(0,15),...produkty.filter(o=>ok(o.name)).slice(0,8)]}
+function navrhy(t){$('sug').innerHTML=hladaj(t).map(o=>`<button type="button" class="sug" data-a="pick" data-k="${esc(o.name)}" data-c="${esc(o.cat||'')}">${o.image?`<img src="${esc(o.image)}" alt="" loading="lazy">`:`<i>${o.ico||'🛒'}</i>`}<span>${esc(o.name)}</span></button>`).join('')}
+const KEY='nakupy-v1';
+let S={list:[],known:{},log:[],store:'L'},tab='list';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const last=a=>a&&a.length?a[a.length-1]:null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Nepodarilo sa uložiť dáta.')}}
+function guess(n){const w=norm(n).split(/\s+/);
+  for(const [c,keys] of CATS) if(keys.split(' ').some(k=>w.some(x=>x.startsWith(k))))return c;
+  return 'Ostatné'}
+function add(name,cat){name=name.trim();if(!name)return;const k=norm(name);
+  S.known[k]=S.known[k]||{name,cat:cat||BASE.find(b=>norm(b.name)===k)?.cat||guess(name),count:0,prices:{L:[],K:[]}};
+  if(!S.list.some(i=>i.k===k))S.list.push({k,done:false,q:1,u:S.known[k].cat==='Mäso a ryby'?'kg':'ks'});
+  save();render()}
+const URL_AKCIE='https://raw.githubusercontent.com/M1notaurLool/oplati-sa/main/app/data/offers.json';
+let offers=[],stav='Načítavam akcie…';
+const den=s=>s.slice(8,10)*1+'.'+s.slice(5,7)*1+'.';
+const dnes=()=>new Date().toLocaleDateString('sv-SE');
+function zhody(p,s){const q=norm(p.name).split(/\s+/).map(w=>w.length>4?w.slice(0,-1):w);
+  return offers.filter(o=>{if(o.chain!==(s==='L'?'lidl':'kaufland')||o.validTo<dnes())return false;
+    const w=norm(o.name).split(/[^a-z0-9]+/);return q.every(x=>w.some(y=>y.startsWith(x)&&y.length<=x.length+2))})}
+fetch(URL_AKCIE).then(r=>r.json()).then(d=>{
+  const videne=new Set();produkty=d.offers.filter(o=>{const n=norm(o.name);if(o.country!=='SK'||!o.image||!/^https:/.test(o.image)||videne.has(n)||/zoo|purina|whiskas|felix|macky|psov|granule|kapsick/.test(n))return false;videne.add(n);return true}).map(o=>({name:o.name,image:o.image}));
+  offers=d.offers.filter(o=>o.country==='SK'&&(o.chain==='lidl'||o.chain==='kaufland'));
+  stav='Akcie z letákov stiahnuté '+new Date(d.meta.generatedAt).toLocaleDateString('sk-SK')+', zdroj: oplati-sa'})
+  .catch(()=>stav='Akcie sa nepodarilo načítať.').finally(()=>{if(document.activeElement.tagName!=='INPUT')render()});
+const chips=a=>a.map(([k,p])=>`<button class="chip" data-a="quick" data-k="${esc(k)}">${esc(p.name)}</button>`).join('');
+const UNITS=['ks','kg','g','l','ml','bal'];
+const BASE_U={g:['m',1],kg:['m',1000],ml:['v',1],l:['v',1000]};
+function cena(o,i){const z=o.size,a=BASE_U[i.u],b=z&&BASE_U[z.unit];
+  if(a){if(!b||a[0]!==b[0])return null;const n=i.q*a[1]/(z.amount*b[1]);
+    return o.price*(z.amount===1&&b[1]===1000?n:Math.ceil(n-1e-9))}
+  return b&&z.unit==='kg'&&z.amount===1?null:o.price*i.q}
+function najlepsia(i,s){const a=zhody(S.known[i.k],s).map(o=>({o,c:cena(o,i)}));
+  return a.sort((x,y)=>(x.c??1e9)-(y.c??1e9)||x.o.price-y.o.price)[0]}
+const podlaKat=fn=>ORDER.map(c=>{const a=S.list.filter(i=>S.known[i.k].cat===c);return a.length?`<h2>${c}</h2>`+a.map(fn).join(''):''}).join('');
+const btn=(a,t,k='',cls='primary')=>`<button class="${cls}" data-a="${a}" data-k="${k}">${t}</button>`;
+const riadok=i=>`<div class="it"><div class="name">${esc(S.known[i.k].name)}</div>
+  <input class="qty" type="number" inputmode="decimal" min="0" step="any" value="${i.q||1}" data-a="q" data-k="${esc(i.k)}" aria-label="Množstvo">
+  <select data-a="u" data-k="${esc(i.k)}" aria-label="Jednotka">${UNITS.map(u=>`<option ${u===(i.u||'ks')?'selected':''}>${u}</option>`).join('')}</select>${btn('del','✕',esc(i.k),'')}</div>`;
+function porovnanie(){const sum={L:0,K:0};let spolocne=0;
+  const h=podlaKat(i=>{const p=S.known[i.k],r={};
+    const bunky=Object.entries(STORES).map(([s,n])=>{if(p.store&&p.store!==s)return '';
+      const x=r[s]=najlepsia(i,s);
+      return `<small><b>${n}:</b> ${x?`${x.c!=null?eur(x.c):eur(x.o.price)+' za balenie'} (${esc(x.o.name)} ${x.o.size?esc(x.o.size.amount+' '+x.o.size.unit):''}${x.o.requiresCard?', s kartou':''}, ${x.o.validFrom>dnes()?'od '+den(x.o.validFrom):'do '+den(x.o.validTo)})`:'cena nie je známa'}</small>`}).join('');
+    if(r.L?.c!=null&&r.K?.c!=null){spolocne++;sum.L+=r.L.c;sum.K+=r.K.c}
+    return `<div class="it"><div class="name">${esc(p.name)}, ${i.q} ${i.u}${bunky}${p.store?btn('unlock','Porovnať oba obchody',esc(i.k),''):''}</div></div>`});
+  return h+`<p>${spolocne?`Porovnateľné položky (${spolocne} z ${S.list.length}): Lidl ${eur(sum.L)}, Kaufland ${eur(sum.K)}`:'Žiadna položka zatiaľ nemá cenu v oboch obchodoch.'}</p>`}
+const views={
+list(){const fav=Object.entries(S.known).filter(([k,p])=>p.count&&!S.list.some(i=>i.k===k)).sort((a,b)=>b[1].count-a[1].count).slice(0,8);
+  return `<form class="row" id="f"><input id="new" placeholder="Čo treba kúpiť?" autocomplete="off">${'<button class="primary">Pridať</button>'}</form><div id="sug"></div>`
+  +(fav.length?'<h2>Obľúbené</h2>'+chips(fav):'')+podlaKat(riadok)
+  +(S.list.length?`<p>${btn('go','Uložiť a porovnať ceny','compare')}</p>`:'<p>Zoznam je prázdny. Pridaj prvú položku.</p>')},
+compare(){return porovnanie()+`<p><small>${stav}</small></p><p>${btn('go','Upraviť zoznam','list','')} ${btn('go','Ísť nakupovať','shop')}</p>`},
+shop(){const n=S.list.filter(i=>i.done).length;
+  return `<h2>V košíku ${n} z ${S.list.length}</h2>`+podlaKat(i=>`<label class="it ${i.done?'done':''}"><input type="checkbox" data-a="check" data-k="${esc(i.k)}" ${i.done?'checked':''}><span class="name">${esc(S.known[i.k].name)}<small>${i.q} ${i.u}</small></span></label>`)
+  +(n?`<p>Ukončiť nákup: ${btn('finish','v Lidli','L')} ${btn('finish','v Kauflande','K')}</p>`:'')},
+log(){return (S.log.length?S.log.map(l=>`<h2>${l.d}, ${STORES[l.store]}</h2>`+chips(l.keys.filter(k=>S.known[k]).map(k=>[k,S.known[k]]))).join(''):'<p>História sa zobrazí po prvom ukončenom nákupe.</p>')
+  +`<p>${btn('export','Zálohovať','','')} ${btn('import','Obnoviť zo zálohy','','')}</p><input type="file" id="file" accept=".json" hidden>`}
+};
+function render(){S.list.forEach(i=>{i.q=i.q||1;i.u=i.u||'ks'});
+  if(!S.list.length&&(tab==='compare'||tab==='shop'))tab='list';
+  S.tab=tab;save();
+  $('app').innerHTML=views[tab]();
+  $('nav').innerHTML=[['list','Zoznam'],['compare','Ceny'],['shop','Nákup'],['log','História']].map(([t,n])=>btn('go',n,t,tab===t?'on':'')).join('')}
+document.addEventListener('submit',e=>{e.preventDefault();add($('new').value);$('new').focus()});
+document.addEventListener('input',e=>{if(e.target.id==='new')navrhy(e.target.value)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,k=el.dataset.k;
+  if(a==='go')tab=k;
+  else if(a==='pick'){add(k,el.dataset.c);$('new').focus();return}
+  else if(a==='quick'){tab='list';return add(S.known[k].name)}
+  else if(a==='del')S.list=S.list.filter(x=>x.k!==k);
+  else if(a==='unlock')delete S.known[k].store;
+  else if(a==='finish'){const done=S.list.filter(x=>x.done);
+    done.forEach(x=>{const p=S.known[x.k];p.count++;p.store=k});
+    S.log.unshift({d:new Date().toLocaleDateString('sk-SK'),store:k,keys:done.map(x=>x.k)});
+    S.list=S.list.filter(x=>!x.done)}
+  else if(a==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='nakupy-zaloha.json';l.click();return}
+  else if(a==='import')return $('file').click();
+  else return;
+  render()});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,k=el.dataset.k;
+  if(el.id==='file'){el.files[0].text().then(t=>{const d=JSON.parse(t);if(!d.list||!d.known||!d.log)throw 0;S=d;tab='list';render()}).catch(()=>alert('Toto nie je záloha z tejto appky.'));return}
+  const i=S.list.find(x=>x.k===k);if(!i)return;
+  if(a==='check'){i.done=el.checked;render()}
+  if(a==='q'){const v=parseFloat(el.value);i.q=v>0?v:1;save()}
+  if(a==='u'){i.u=el.value;save()}});
+if(views[S.tab])tab=S.tab;
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
